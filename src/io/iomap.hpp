@@ -146,7 +146,10 @@ public:
 			map->housefile = mapName;
 			map->housefile += "-house.xml";
 		}
-		return map->housesCustomMaps[customMapIndex].loadHousesXML(map->housefile);
+		// Custom map house tiles are registered in map->houses while the OTBM is read (IOMap::parseTileArea),
+		// so their definitions must be loaded there too, or every house is reported as unknown.
+		(void)customMapIndex;
+		return map->houses.loadHousesXML(map->housefile);
 	}
 
 private:
