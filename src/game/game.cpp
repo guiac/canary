@@ -971,7 +971,7 @@ void Game::setGameState(GameState_t newState) {
 			map.spawnsNpc.startup();
 
 			// Load monsters and npcs custom stored by the "loadFromXML" function
-			for (int i = 0; i < 50; i++) {
+			for (int i = 0; i < Map::MAX_CUSTOM_MAPS; i++) {
 				map.spawnsNpcCustomMaps[i].startup();
 				map.spawnsMonsterCustomMaps[i].startup();
 			}
@@ -1082,7 +1082,7 @@ void Game::loadCustomMaps(const std::filesystem::path &customMapPath) {
 		std::string filename = realPath.stem().string();
 
 		// Do not load more maps than possible
-		if (customMapIndex >= 50) {
+		if (customMapIndex >= Map::MAX_CUSTOM_MAPS) {
 			g_logger().warn("Maximum number of custom maps loaded. Custom map {} [ignored]", filename);
 			continue;
 		}

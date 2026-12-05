@@ -169,9 +169,10 @@ public:
 	Houses houses;
 
 	// Storage made by "loadFromXML" of houses, monsters and npcs for custom maps
-	SpawnsMonster spawnsMonsterCustomMaps[50];
-	SpawnsNpc spawnsNpcCustomMaps[50];
-	Houses housesCustomMaps[50];
+	static constexpr int MAX_CUSTOM_MAPS = 200;
+	SpawnsMonster spawnsMonsterCustomMaps[MAX_CUSTOM_MAPS];
+	SpawnsNpc spawnsNpcCustomMaps[MAX_CUSTOM_MAPS];
+	Houses housesCustomMaps[MAX_CUSTOM_MAPS];
 
 private:
 	/**
