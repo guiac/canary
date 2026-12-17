@@ -2324,16 +2324,13 @@ void Player::sendPing() {
 		setAttackedCreature(nullptr);
 	}
 
-	if (noPongTime >= 60000 && shouldForceLogout) {
-		if (canLogout() && g_creatureEvents().playerLogout(static_self_cast<Player>())) {
-			g_logger().info("Player {} has been kicked due to ping timeout. (has client: {})", getName(), client != nullptr);
-			if (client) {
-				client->logout(true, true);
-			} else {
-				g_game().removeCreature(static_self_cast<Player>(), true);
-			}
+	// Retried on every think: a player who drops while in fight leaves as soon as the fight ends
+	if (noPongTime >= 60000 && canLogout() && g_creatureEvents().playerLogout(static_self_cast<Player>())) {
+		g_logger().info("Player {} has been kicked due to ping timeout. (has client: {})", getName(), client != nullptr);
+		if (client) {
+			client->logout(true, true);
 		} else {
-			shouldForceLogout = false;
+			g_game().removeCreature(static_self_cast<Player>(), true);
 		}
 	}
 }
