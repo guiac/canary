@@ -3889,7 +3889,8 @@ void Monster::configureForgeSystem(uint16_t stack /* = 0 */) {
 }
 
 bool Monster::canBeForgeMonster() const {
-	return getForgeStack() == 0 && !isSummon() && !isRewardBoss() && canDropLoot() && isForgeCreature() && getRaceId() > 0;
+	// GDMOT: only monsters from a map spawn; the ones created by quests, dungeons and events stay normal
+	return getForgeStack() == 0 && !spawnMonster.expired() && !isSummon() && !isRewardBoss() && canDropLoot() && isForgeCreature() && getRaceId() > 0;
 }
 
 bool Monster::isForgeCreature() const {

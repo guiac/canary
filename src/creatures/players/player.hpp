@@ -1412,6 +1412,9 @@ public:
 	void forgeResourceConversion(ForgeAction_t actionType);
 	void forgeHistory(uint8_t page) const;
 
+	// GDMOT: where the player opened the forge; its actions are only accepted near that spot
+	void setForgePosition();
+	bool isNearForge() const;
 	void sendOpenForge() const;
 	void sendForgeError(ReturnValue returnValue) const;
 	void sendForgeResult(ForgeAction_t actionType, uint16_t leftItemId, uint8_t leftTier, uint16_t rightItemId, uint8_t rightTier, bool success, uint8_t bonus, uint8_t coreCount, bool convergence) const;
@@ -1731,6 +1734,7 @@ private:
 	uint32_t bossIdSlotOne = 0;
 	uint32_t bossIdSlotTwo = 0;
 	uint8_t bossRemoveTimes = 1;
+	Position forgePosition;
 	uint64_t forgeDusts = 0;
 	uint64_t forgeDustLevel = 0;
 	int64_t lastFailedFollow = 0;

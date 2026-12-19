@@ -727,6 +727,13 @@ public:
 	bool hasImbuementCategoryId(uint16_t categoryId) const;
 	bool hasImbuementAttribute(const std::string &attributeSlot) const;
 	int8_t getFreeImbuementSlot() const;
+	// GDMOT: the forge destroys the items and creates new ones from the id, so anything stored in the item itself
+	// (crafting quality, dungeon bonus, trophy name) would be silently lost. Such items are kept out of it.
+	bool canEnterForge() const {
+		return !hasImbuements() && !hasAttribute(ItemAttribute_t::ATTACK) && !hasAttribute(ItemAttribute_t::DEFENSE)
+			&& !hasAttribute(ItemAttribute_t::ARMOR) && !hasAttribute(ItemAttribute_t::NAME) && !hasAttribute(ItemAttribute_t::DESCRIPTION);
+	}
+
 	bool hasImbuements() const {
 		for (uint8_t slotid = 0; slotid < getImbuementSlot(); slotid++) {
 			ImbuementInfo imbuementInfo;

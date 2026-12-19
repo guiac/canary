@@ -4126,6 +4126,7 @@ int PlayerFunctions::luaPlayerOpenForge(lua_State* L) {
 		return 0;
 	}
 
+	player->setForgePosition();
 	player->sendOpenForge();
 	Lua::pushBoolean(L, true);
 	return 1;

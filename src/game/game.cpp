@@ -11187,6 +11187,11 @@ void Game::playerForgeFuseItems(uint32_t playerId, ForgeAction_t actionType, uin
 		return;
 	}
 
+	if (!player->isNearForge()) {
+		player->sendForgeError(RETURNVALUE_TOOFARAWAY);
+		return;
+	}
+
 	player->updateUIExhausted();
 
 	uint8_t coreCount = (usedCore ? 1 : 0) + (reduceTierLoss ? 1 : 0);
@@ -11219,6 +11224,11 @@ void Game::playerForgeTransferItemTier(uint32_t playerId, ForgeAction_t actionTy
 		return;
 	}
 
+	if (!player->isNearForge()) {
+		player->sendForgeError(RETURNVALUE_TOOFARAWAY);
+		return;
+	}
+
 	player->updateUIExhausted();
 	player->forgeTransferItemTier(actionType, donorItemId, tier, receiveItemId, convergence);
 }
@@ -11231,6 +11241,11 @@ void Game::playerForgeResourceConversion(uint32_t playerId, ForgeAction_t action
 
 	if (player->isUIExhausted()) {
 		player->sendCancelMessage(RETURNVALUE_YOUAREEXHAUSTED);
+		return;
+	}
+
+	if (!player->isNearForge()) {
+		player->sendForgeError(RETURNVALUE_TOOFARAWAY);
 		return;
 	}
 
@@ -11896,7 +11911,8 @@ uint32_t Game::makeInfluencedMonster() {
 
 		tries++;
 
-		auto random = static_cast<uint32_t>(normal_random(0, static_cast<int32_t>(forgeableMonsters.size() - 1)));
+		// GDMOT: uniform; the normal distribution favoured the middle of the list (the spawns are in region order)
+		auto random = static_cast<uint32_t>(uniform_random(0, static_cast<int32_t>(forgeableMonsters.size() - 1)));
 		auto monsterId = forgeableMonsters.at(random);
 		monster = getMonsterByID(monsterId);
 		if (monster == nullptr) {

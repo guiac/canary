@@ -6012,7 +6012,7 @@ std::shared_ptr<Item> Player::getForgeItemFromId(uint16_t itemId, uint8_t tier, 
 		if (!item || item == exclude) {
 			continue;
 		}
-		if (item->hasImbuements()) {
+		if (!item->canEnterForge()) {
 			continue;
 		}
 
@@ -11265,6 +11265,22 @@ void Player::forgeFuseItems(ForgeAction_t actionType, uint16_t firstItemId, uint
 		return;
 	}
 
+	// The client sends both ids: check here what sendOpenForge only filters on the list it shows.
+	const auto forgeSlot = [](const std::shared_ptr<Item> &item) {
+		const auto slot = item->getSlotPosition();
+		return (slot & SLOTP_TWO_HAND) != 0 ? static_cast<int32_t>(SLOTP_HAND) : slot;
+	};
+	const auto classification = firstForgingItem->getClassification();
+	const bool validPair = convergence
+		? classification == 4 && secondForgingItem->getClassification() == 4 && forgeSlot(firstForgingItem) == forgeSlot(secondForgingItem)
+		: firstItemId == secondItemId;
+	const auto maxTier = classification == 4 ? g_configManager().getNumber(FORGE_MAX_ITEM_TIER) : classification;
+	if (!validPair || tier >= maxTier) {
+		g_logger().warn("[{}] Player {} sent an invalid fusion: items {} and {}, tier {}", __FUNCTION__, getName(), firstItemId, secondItemId, tier);
+		sendForgeError(RETURNVALUE_NOTPOSSIBLE);
+		return;
+	}
+
 	// Pre-validate all resources before mutating player inventory.
 	// All parameters (convergence, success, bonus, coreCount, tier) are already
 	// known, so we can compute expected costs and abort before removing anything.
@@ -11565,6 +11581,11 @@ void Player::forgeTransferItemTier(ForgeAction_t actionType, uint16_t donorItemI
 		sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
 		return;
 	}
+	if (convergence && donorItem->getClassification() != 4) {
+		g_logger().warn("[{}] Player {} sent an invalid convergence transfer: item {}", __FUNCTION__, getName(), donorItemId);
+		sendForgeError(RETURNVALUE_NOTPOSSIBLE);
+		return;
+	}
 	if (donorItem->getClassification() != receiveItem->getClassification()) {
 		g_logger().error("[{}] Player {} tried to transfer item classification {} to classification {}", __FUNCTION__, getName(), donorItem->getClassification(), receiveItem->getClassification());
 		sendForgeError(RETURNVALUE_CONTACTADMINISTRATOR);
@@ -11787,6 +11808,14 @@ void Player::forgeResourceConversion(ForgeAction_t actionType) {
 
 void Player::forgeHistory(uint8_t page) const {
 	sendForgeHistory(page);
+}
+
+void Player::setForgePosition() {
+	forgePosition = getPosition();
+}
+
+bool Player::isNearForge() const {
+	return forgePosition.x != 0 && Position::areInRange<3, 3, 0>(forgePosition, getPosition());
 }
 
 void Player::sendOpenForge() const {
