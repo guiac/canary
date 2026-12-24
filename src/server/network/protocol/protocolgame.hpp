@@ -13,6 +13,7 @@
 #include "server/network/protocol/protocol_profile.hpp"
 #include "server/network/protocol/protocol_session_hint.hpp"
 #include "game/movement/position.hpp"
+#include "map/map_const.hpp"
 #include "utils/utils_definitions.hpp"
 #include "creatures/players/stash_definitions.hpp"
 
@@ -554,6 +555,7 @@ private:
 
 	// otclient
 	void parseExtendedOpcode(NetworkMessage &msg);
+	void parseChangeMapViewPort(NetworkMessage &msg);
 
 	// OTCv8
 	void sendFeatures();
@@ -640,6 +642,8 @@ private:
 	bool oldProtocol = false;
 	bool isOTC = false;
 	bool isOTCR = false;
+	// tiles above the player that this client receives (one more below); upright phones ask for more
+	int32_t m_viewPortY = MAP_MAX_CLIENT_VIEW_PORT_Y;
 
 	uint16_t otclientV8 = 0;
 	bool m_isLivestreamBroadcaster = false;
