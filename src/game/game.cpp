@@ -452,6 +452,27 @@ namespace InternalGame {
 		}
 	}
 
+	// A clicked corpse may have decayed to its next stage, or have been pushed to another stack index by a creature,
+	// while the player was walking to it. Finds it on the same tile: same id first, then a later stage of its decay.
+	std::shared_ptr<Item> findClickedCorpse(const std::shared_ptr<Tile> &tile, uint16_t itemId) {
+		constexpr int MAX_DECAY_STAGES = 5;
+		const TileItemVector* items = tile ? tile->getItemList() : nullptr;
+		if (!items || !Item::items[itemId].isCorpse) {
+			return nullptr;
+		}
+
+		int32_t stageId = itemId;
+		for (int stage = 0; stage <= MAX_DECAY_STAGES && stageId > 0; ++stage) {
+			for (auto it = items->getBeginDownItem(); it != items->getEndDownItem(); ++it) {
+				if ((*it)->getID() == stageId && (*it)->getContainer()) {
+					return *it;
+				}
+			}
+			stageId = Item::items[stageId].decayTo;
+		}
+		return nullptr;
+	}
+
 	bool playerCanUseItemOnHouseTile(const std::shared_ptr<Player> &player, const std::shared_ptr<Item> &item) {
 		if (!player || !item) {
 			return false;
@@ -4749,13 +4770,21 @@ void Game::playerUseItem(uint32_t playerId, const Position &pos, uint8_t stackPo
 	}
 
 	const auto &thing = internalGetThing(player, pos, stackPos, itemId, STACKPOS_FIND_THING);
-	if (!thing) {
+	auto item = thing ? thing->getItem() : nullptr;
+	bool isClickedItem = item && item->getID() == itemId;
+	if (!isClickedItem && pos.x != 0xFFFF) {
+		if (const auto &corpse = InternalGame::findClickedCorpse(map.getTile(pos), itemId)) {
+			item = corpse;
+			isClickedItem = true;
+		}
+	}
+
+	if (!thing && !item) {
 		player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
 		return;
 	}
 
-	const auto &item = thing->getItem();
-	if (!item || item->isMultiUse() || item->getID() != itemId) {
+	if (!isClickedItem || item->isMultiUse()) {
 		player->sendCancelMessage(RETURNVALUE_CANNOTUSETHISOBJECT);
 		return;
 	}
